@@ -62,6 +62,147 @@ export type Database = {
         }
         Relationships: []
       }
+      gallery_items: {
+        Row: {
+          caption: string
+          created_at: string
+          id: string
+          image_url: string
+          kind: string
+          published: boolean
+          published_at: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+          video_url: string
+        }
+        Insert: {
+          caption?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          kind: string
+          published?: boolean
+          published_at?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          video_url?: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          kind?: string
+          published?: boolean
+          published_at?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          video_url?: string
+        }
+        Relationships: []
+      }
+      news_events: {
+        Row: {
+          body_html: string
+          cover_image: string
+          created_at: string
+          ends_at: string | null
+          excerpt: string
+          id: string
+          kind: string
+          location: string | null
+          published: boolean
+          published_at: string | null
+          slug: string
+          starts_at: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body_html?: string
+          cover_image?: string
+          created_at?: string
+          ends_at?: string | null
+          excerpt?: string
+          id?: string
+          kind: string
+          location?: string | null
+          published?: boolean
+          published_at?: string | null
+          slug: string
+          starts_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body_html?: string
+          cover_image?: string
+          created_at?: string
+          ends_at?: string | null
+          excerpt?: string
+          id?: string
+          kind?: string
+          location?: string | null
+          published?: boolean
+          published_at?: string | null
+          slug?: string
+          starts_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          id: string
+          president_email: string
+        }
+        Insert: {
+          id: string
+          president_email: string
+        }
+        Update: {
+          id?: string
+          president_email?: string
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          author_name: string
+          created_at: string
+          id: string
+          published_at: string | null
+          quote: string
+          role: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          author_name: string
+          created_at?: string
+          id?: string
+          published_at?: string | null
+          quote: string
+          role?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string
+          created_at?: string
+          id?: string
+          published_at?: string | null
+          quote?: string
+          role?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       team_members: {
         Row: {
           bio: string | null

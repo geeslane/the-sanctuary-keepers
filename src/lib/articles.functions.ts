@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireLocalAdmin } from "@/lib/admin-auth.functions";
-import { articleBodyToHtml, cleanArticleHtml, slugifyTitle } from "@/lib/article-admin";
+import { articleBodyToHtml, cleanArticleHtml, slugifyTitle, uniqueSlug } from "@/lib/article-admin";
+import { ARTICLE_KINDS, articleKind, articlePreview, type ArticleKind } from "@/lib/posts";
 import { youtubeEmbedUrl } from "@/lib/youtube";
 
 export type AdminArticle = {
@@ -33,8 +34,8 @@ async function withArticles<T>(run: (db: Awaited<typeof import("@/integrations/s
 
 function cleanText(value: unknown, label: string, max: number, required = false) {
   const text = typeof value === "string" ? value.trim() : "";
-  if (required && !text) throw new Error(`${label} is required.`);
-  if (text.length > max) throw new Error(`${label} is too long.`);
+    if (required && !text) throw new Error(`Add a ${label.toLowerCase()}.`);
+    if (text.length > max) throw new Error(`${label} is too long.`);
   return text;
 }
 
@@ -56,9 +57,7 @@ const saveArticle = createServerFn({ method: "POST" })
   .validator((input: {
     id?: string;
     title: string;
-    slug: string;
     category: string;
-    excerpt: string;
     coverImage: string;
     videoUrl: string;
     author: string;
@@ -66,12 +65,11 @@ const saveArticle = createServerFn({ method: "POST" })
     published: boolean;
   }) => {
     const title = cleanText(input?.title, "Title", 180, true);
-    const requestedSlug = cleanText(input?.slug, "Address", 80) || slugifyTitle(title);
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug)) {
-      throw new Error("Use a simple address made of lowercase words, such as walking-in-holiness.");
+    const requestedKind = cleanText(input?.category, "Type", 60, true);
+    if (!(ARTICLE_KINDS as readonly string[]).includes(requestedKind)) {
+      throw new Error("Choose Sermon or Article.");
     }
-    const category = cleanText(input?.category, "Category", 60, true);
-    const excerpt = cleanText(input?.excerpt, "Summary", 400);
+    const category = articleKind(requestedKind) as ArticleKind;
     const coverImage = cleanText(input?.coverImage, "Cover image", 500);
     if (coverImage && !/^https?:\/\//i.test(coverImage)) throw new Error("Cover image must be a web address.");
     const videoUrl = cleanText(input?.videoUrl, "YouTube video", 300);
@@ -81,13 +79,11 @@ const saveArticle = createServerFn({ method: "POST" })
     if (body.length > 100_000) throw new Error("The article is too long.");
     const published = Boolean(input?.published);
     const bodyHtml = cleanArticleHtml(articleBodyToHtml(body));
-    if (published && !bodyHtml && !videoUrl) throw new Error("Write the article or add a YouTube video before publishing.");
+    if (published && !bodyHtml && !videoUrl) throw new Error("Write the article before publishing.");
     return {
       id: typeof input?.id === "string" && input.id ? input.id : undefined,
       title,
-      slug: requestedSlug,
       category,
-      excerpt,
       coverImage,
       videoUrl,
       author,
@@ -105,11 +101,19 @@ const saveArticle = createServerFn({ method: "POST" })
         if (!existing) throw new Error("That article could not be found.");
         publishedAt = data.published ? existing.published_at ?? now : existing.published_at;
       }
+      // The page address comes from the title when an article is first saved. It then stays the
+      // same, so links that were already shared keep working after the title is edited.
+      let slug = "";
+      if (!data.id) {
+        const base = slugifyTitle(data.title) || "article";
+        const { data: similar, error: similarError } = await db.from("articles").select("slug").like("slug", `${base.slice(0, 70)}%`);
+        if (similarError) throw new Error(similarError.message);
+        slug = uniqueSlug(data.title, (similar ?? []).map((item) => item.slug));
+      }
       const row = {
         title: data.title,
-        slug: data.slug,
         category: data.category,
-        excerpt: data.excerpt,
+        excerpt: articlePreview(data.bodyHtml, 400),
         cover_image: data.coverImage,
         body_html: data.bodyHtml,
         video_url: data.videoUrl || null,
@@ -120,10 +124,10 @@ const saveArticle = createServerFn({ method: "POST" })
       };
       const query = data.id
         ? db.from("articles").update(row).eq("id", data.id).select("id").single()
-        : db.from("articles").insert(row).select("id").single();
+        : db.from("articles").insert({ ...row, slug }).select("id").single();
       const { data: saved, error } = await query;
       if (error) {
-        if (error.code === "23505") throw new Error("That address is already used. Choose another one.");
+        if (error.code === "23505") throw new Error("Another article with this title was saved at the same moment. Please save again.");
         throw new Error(error.message);
       }
       return { id: saved.id };

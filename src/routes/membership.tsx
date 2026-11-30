@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/MinistryUI";
+import { PageContinue } from "@/components/PageContinue";
 import { APPLICATION_FORM_URL } from "@/config/site";
 import { applicationIntro, membershipRequirements, romanNumerals } from "@/lib/ministry-content";
 import { pageMeta } from "@/lib/seo";
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/membership")({
 function MembershipPage() {
   return (
     <div className="page-enter">
-      <PageHeader title="Membership" />
+      <PageHeader title="Membership" crumb="About Us" />
       <nav className="in-page-nav" aria-label="On this page">
         <a href="#requirements">Requirements</a>
         <a href="#application">Mode of Application</a>
@@ -35,8 +36,15 @@ function MembershipPage() {
               <a href={APPLICATION_FORM_URL} target="_blank" rel="noopener noreferrer">Fill the Application Form</a>
             </Button>
           </div>
-          {/* <p><a className="inline-link" href={APPLICATION_FORM_URL} target="_blank" rel="noopener noreferrer">bit.ly/TSKApplicationForm1</a></p> */}
         </section>
+        <PageContinue
+          lead="If you have questions, or want to speak with someone in leadership, we are glad to hear from you."
+          links={[
+            { to: "/contact", label: "Contact Us", primary: true },
+            { to: "/management", label: "Read about Management" },
+            { to: "/about", label: "Back to Our Story" },
+          ]}
+        />
       </div>
     </div>
   );

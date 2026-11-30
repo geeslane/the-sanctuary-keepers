@@ -1,5 +1,24 @@
+export const heroSlides = [
+  {
+    src: "/hero-banner.jpg",
+    alt: "A model of the biblical tabernacle sanctuary",
+    position: "center center",
+    kicker: "",
+    headline: "TSK, We Keep The Sanctuary.",
+    durationMs: 4000,
+  },
+  {
+    src: "/hero-slider.jpg",
+    alt: "A church family gathered together after worship",
+    position: "center 22%",
+    kicker: "Our Vision",
+    headline: "",
+    durationMs: 8000,
+  },
+] as const;
+
 export const images = {
-  hero: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1920&q=85",
+  hero: heroSlides[0].src,
   bible: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=80",
   aid: "https://images.pexels.com/photos/9090903/pexels-photo-9090903.jpeg?auto=compress&cs=tinysrgb&w=1200",
   worship: "https://images.unsplash.com/photo-1501612780327-45045538702b?auto=format&fit=crop&w=1200&q=80",
@@ -9,7 +28,7 @@ export const images = {
 } as const;
 
 export const imageAlt = {
-  hero: "An open Bible in the gentle light of a quiet sanctuary",
+  hero: heroSlides[0].alt,
   bible: "An open Bible resting in soft natural light",
   aid: "Volunteers in Lagos packing food boxes for families in their community",
   worship: "People gathered in worship and song",

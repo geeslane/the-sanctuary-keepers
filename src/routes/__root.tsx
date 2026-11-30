@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,6 +15,7 @@ import appCss from "../styles.css?url";
 import { ArticleDataProvider } from "../components/ArticleDataProvider";
 import { SiteShell } from "../components/MinistryUI";
 import { SITE_NAME } from "../config/site";
+import { visionText } from "../lib/ministry-content";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -85,9 +87,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: SITE_NAME },
-      { name: "description", content: "We support Christian elects and re-disciple backsliders in accordance with Christ's love and biblical principles." },
+      { name: "description", content: visionText },
       { property: "og:title", content: SITE_NAME },
-      { property: "og:description", content: "We support Christian elects and re-disciple backsliders in accordance with Christ's love and biblical principles." },
+      { property: "og:description", content: visionText },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -128,13 +130,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // The content manager under /admin has its own layout, apart from the public website shell.
+  const inAdmin = useRouterState({
+    select: (state) => state.location.pathname === "/admin" || state.location.pathname.startsWith("/admin/"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       <ArticleDataProvider>
-        <SiteShell>
+        {inAdmin ? (
           <Outlet />
-        </SiteShell>
+        ) : (
+          <SiteShell>
+            <Outlet />
+          </SiteShell>
+        )}
       </ArticleDataProvider>
     </QueryClientProvider>
   );

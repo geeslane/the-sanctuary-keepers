@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Bird, Flame, HandHeart, Heart, Shield, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,8 @@ import {
   ArticleCard, CommitteeCard, CTABand, EmptyState, MinistryImage, ObjectiveCard,
   PostSkeletons, ScriptureBlock, SectionBand, SectionTitle,
 } from "@/components/MinistryUI";
-import { images } from "@/config/images";
+import { ShareTestimonialDialog } from "@/components/ShareTestimonialDialog";
+import { heroSlides } from "@/config/images";
 import { APPLICATION_FORM_URL } from "@/config/site";
 import {
   aboutParagraphs, committees, matthewVerse, missionText, objectiveIcons, objectives, romanNumerals, visionText,
@@ -14,10 +16,7 @@ import {
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => pageMeta(
-    "Home",
-    "We support Christian elects and re-disciple backsliders in accordance with Christ's love and biblical principles.",
-  ),
+  head: () => pageMeta("Home", visionText),
   component: HomePage,
 });
 
@@ -29,21 +28,52 @@ const values = [
 ];
 
 function HomePage() {
-  const { articles, loading } = useMinistryData();
+  const { articles, testimonials, loading } = useMinistryData();
   const latest = articles.slice(0, 3);
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (media.matches) return;
+    const timer = window.setTimeout(() => setSlide((current) => (current + 1) % heroSlides.length), heroSlides[slide]?.durationMs ?? 6500);
+    return () => window.clearTimeout(timer);
+  }, [slide]);
 
   return (
     <div className="page-enter">
-      <section
-        className="hero"
-        style={{ ["--hero-photo" as string]: `url("${images.hero}")` }}
-      >
+      <section className="hero" aria-roledescription="carousel" aria-label="The Sanctuary Keepers">
+        <div className="hero-slides">
+          {heroSlides.map((item, index) => (
+            <img
+              key={item.src}
+              className={`hero-slide${index === slide ? " is-active" : ""}`}
+              src={item.src}
+              style={{ objectPosition: item.position }}
+              alt={index === slide ? item.alt : ""}
+              aria-hidden={index === slide ? undefined : true}
+            />
+          ))}
+        </div>
+        <div className="hero-dots">
+          {heroSlides.map((item, index) => (
+            <button
+              key={item.src}
+              type="button"
+              className={index === slide ? "is-active" : ""}
+              aria-label={`Show picture ${index + 1}: ${item.alt}`}
+              aria-current={index === slide ? "true" : undefined}
+              onClick={() => setSlide(index)}
+            />
+          ))}
+        </div>
         <div className="container hero-content">
-          <p className="hero-kicker">Our Vision</p>
-          <h1>We support Christian elects and re-disciple backsliders in accordance with Christ's love and biblical principles.</h1>
-          <div className="hero-actions">
-            <Button asChild size="lg"><Link to="/membership">Become a Member</Link></Button>
-            <Button asChild size="lg" variant="outline" className="hero-secondary"><Link to="/about">Our Story</Link></Button>
+          <div className={`hero-copy${heroSlides[slide]?.headline ? " hero-copy-title" : " hero-copy-vision"}`}>
+            {heroSlides[slide]?.kicker ? <p className="hero-kicker">{heroSlides[slide].kicker}</p> : null}
+            <h1>{heroSlides[slide]?.headline || visionText}</h1>
+            <div className="hero-actions">
+              <Button asChild><Link to="/membership">Become a Member</Link></Button>
+              <Button asChild variant="outline" className="hero-secondary"><Link to="/about">Our Story</Link></Button>
+            </div>
           </div>
         </div>
         <img className="hero-mark" src="/favicon.png" alt="" />
@@ -121,14 +151,32 @@ function HomePage() {
       </SectionBand>
 
       <SectionBand className="band-lavender">
-        <SectionTitle>Latest Articles</SectionTitle>
-        {loading ? <PostSkeletons /> : latest.length === 0 ? <EmptyState>Articles will be published soon.</EmptyState> : (
+        <SectionTitle>Latest Sermons & Articles</SectionTitle>
+        {loading ? <PostSkeletons /> : latest.length === 0 ? <EmptyState>Sermons and articles will be published soon.</EmptyState> : (
           <div className="post-grid">{latest.map((article) => <ArticleCard key={article.id} article={article} />)}</div>
         )}
         <div className="objectives-action">
-          <Button asChild variant="outline"><Link to="/articles">View all articles</Link></Button>
+          <Button asChild variant="outline"><Link to="/articles">View all</Link></Button>
         </div>
       </SectionBand>
+
+      {testimonials.length > 0 && (
+        <SectionBand>
+          <SectionTitle>Testimonials</SectionTitle>
+          <div className="testimonial-grid">
+            {testimonials.slice(0, 3).map((item) => (
+              <figure className="testimonial-card" key={item.id}>
+                <blockquote><p>“{item.quote}”</p></blockquote>
+                <figcaption><strong>{item.author_name}</strong>{item.role ? <span>{item.role}</span> : null}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="objectives-action">
+            <Button asChild variant="outline"><Link to="/testimonials">Read testimonials</Link></Button>
+            <ShareTestimonialDialog trigger={<Button type="button">Share a testimonial</Button>} />
+          </div>
+        </SectionBand>
+      )}
 
       <SectionBand>
         <article className="support-card support-card-solo">

@@ -1,0 +1,234 @@
+import { useCallback, useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Plus } from "lucide-react";
+import { AdminPageHeader } from "@/components/AdminShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { errorMessage, isSignedOutError, useAdminSession } from "@/lib/admin-session";
+import { formatDate } from "@/lib/posts";
+import { TESTIMONIALS_CHANGED, testimonialStatusLabel } from "@/lib/testimonials";
+import {
+  deleteTestimonial, listAdminTestimonials, saveTestimonial, setTestimonialStatus, type AdminTestimonial,
+} from "@/lib/testimonials.functions";
+
+type Search = { review?: string; edit?: string };
+type ListFilter = "Waiting" | "On the website" | "Not added" | "All";
+
+export const Route = createFileRoute("/admin/testimonials")({
+  validateSearch: (search: Record<string, unknown>): Search => {
+    const review = typeof search["review"] === "string" && search["review"] ? search["review"] : "";
+    const edit = typeof search["edit"] === "string" && search["edit"] ? search["edit"] : "";
+    return { ...(review ? { review } : {}), ...(edit ? { edit } : {}) };
+  },
+  head: () => ({ meta: [{ title: "Testimonials | Content manager" }] }),
+  component: TestimonialsAdmin,
+});
+
+function TestimonialsAdmin() {
+  const { review, edit } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { sessionExpired } = useAdminSession();
+  const [items, setItems] = useState<AdminTestimonial[] | null>(null);
+  const [filter, setFilter] = useState<ListFilter>("Waiting");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const fail = useCallback((reason: unknown) => {
+    const message = errorMessage(reason);
+    if (!isSignedOutError(message)) return message;
+    sessionExpired();
+    return "";
+  }, [sessionExpired]);
+
+  const load = useCallback(async () => {
+    try {
+      setItems(await listAdminTestimonials());
+      setError("");
+    } catch (reason) {
+      setError(fail(reason));
+    }
+  }, [fail]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const filtered = (items ?? []).filter((item) => {
+    if (filter === "Waiting") return item.status === "pending";
+    if (filter === "On the website") return item.status === "published";
+    if (filter === "Not added") return item.status === "declined";
+    return true;
+  });
+
+  function changed() {
+    window.dispatchEvent(new Event(TESTIMONIALS_CHANGED));
+  }
+
+  if (review) {
+    const item = items?.find((row) => row.id === review);
+    return (
+      <div className="cms-page">
+        <AdminPageHeader title="Review testimonial" back={<Link to="/admin/testimonials" className="cms-back"><ArrowLeft aria-hidden="true" />All testimonials</Link>} />
+        {error && <p className="admin-error" role="alert">{error}</p>}
+        {!items ? <p className="content-note">Loading…</p> : !item ? (
+          <p className="content-note">That testimonial could not be found.</p>
+        ) : (
+          <ReviewCard
+            item={item}
+            fail={fail}
+            onDone={async (message) => {
+              await load();
+              changed();
+              setNotice(message);
+              await navigate({ search: {} });
+            }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (edit) {
+    const item = edit === "new" ? null : items?.find((row) => row.id === edit);
+    return (
+      <div className="cms-page">
+        <AdminPageHeader title={edit === "new" ? "New testimonial" : "Edit testimonial"} back={<Link to="/admin/testimonials" className="cms-back"><ArrowLeft aria-hidden="true" />All testimonials</Link>} />
+        {item !== undefined ? (
+          <ComposeForm
+            item={item}
+            fail={fail}
+            onSaved={async () => {
+              await load();
+              changed();
+              setNotice("Saved.");
+              await navigate({ search: {} });
+            }}
+          />
+        ) : error ? <p className="admin-error" role="alert">{error}</p> : items ? <p className="content-note">That testimonial could not be found.</p> : <p className="content-note">Loading…</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="cms-page">
+      <AdminPageHeader
+        title="Testimonials"
+        description="Submissions wait here until you add them to the website. The review link in the email opens the same choice."
+        action={<Button asChild><Link to="/admin/testimonials" search={{ edit: "new" }}><Plus aria-hidden="true" />Add a testimonial</Link></Button>}
+      />
+      {notice && <p className="cms-notice" role="status">{notice}</p>}
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      {!items ? (!error && <p className="content-note">Loading…</p>) : (
+        <>
+          <div className="category-filters" role="toolbar" aria-label="Filter testimonials">
+            {(["Waiting", "On the website", "Not added", "All"] as const).map((item) => (
+              <button key={item} type="button" className="filter-pill" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>
+            ))}
+          </div>
+          {items.length === 0 ? (
+            <div className="cms-empty"><p>No testimonials yet.</p></div>
+          ) : (
+            <div className="cms-table">
+              <div className="cms-row cms-row-head cms-row-testimonial" aria-hidden="true"><span>Name</span><span>Received</span><span>Status</span><span /></div>
+              <ul>
+                {filtered.map((item) => (
+                  <li className="cms-row cms-row-testimonial" key={item.id}>
+                    <Link to="/admin/testimonials" search={{ review: item.id }} className="cms-row-title">{item.author_name}</Link>
+                    <span className="cms-cell">{formatDate(item.created_at)}</span>
+                    <span className="cms-cell">{testimonialStatusLabel(item.status)}</span>
+                    <span className="cms-row-actions">
+                      <Button asChild variant="outline" size="sm"><Link to="/admin/testimonials" search={{ review: item.id }}>Review</Link></Button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {filtered.length === 0 && <p className="content-note">Nothing is in this list.</p>}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ReviewCard({ item, fail, onDone }: { item: AdminTestimonial; fail: (reason: unknown) => string; onDone: (message: string) => Promise<void> }) {
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+
+  async function decide(status: "published" | "declined") {
+    setBusy(status);
+    setError("");
+    try {
+      await setTestimonialStatus({ data: { id: item.id, status } });
+      await onDone(status === "published" ? "Added to the website." : "Left off the website.");
+    } catch (reason) {
+      setError(fail(reason));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm(`Delete the testimonial from ${item.author_name}?`)) return;
+    setBusy("delete");
+    setError("");
+    try {
+      await deleteTestimonial({ data: { id: item.id } });
+      await onDone("Deleted.");
+    } catch (reason) {
+      setError(fail(reason));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  return (
+    <article className="cms-card testimony-review">
+      <p className="cms-cell">{testimonialStatusLabel(item.status)} · {formatDate(item.created_at)}</p>
+      <blockquote>“{item.quote}”</blockquote>
+      <p><strong>{item.author_name}</strong>{item.role ? ` · ${item.role}` : ""}</p>
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      <div className="admin-actions">
+        <Button type="button" disabled={Boolean(busy)} onClick={() => decide("published")}>{busy === "published" ? "Adding…" : "Add to website"}</Button>
+        <Button type="button" variant="outline" disabled={Boolean(busy)} onClick={() => decide("declined")}>{busy === "declined" ? "Saving…" : "Don't add"}</Button>
+        <Button type="button" variant="outline" disabled={Boolean(busy)} onClick={remove}>{busy === "delete" ? "Deleting…" : "Delete"}</Button>
+      </div>
+    </article>
+  );
+}
+
+function ComposeForm({ item, fail, onSaved }: { item: AdminTestimonial | null; fail: (reason: unknown) => string; onSaved: () => Promise<void> }) {
+  const [name, setName] = useState(item?.author_name ?? "");
+  const [role, setRole] = useState(item?.role ?? "");
+  const [quote, setQuote] = useState(item?.quote ?? "");
+  const [published, setPublished] = useState(item ? item.status === "published" : true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await saveTestimonial({ data: { id: item?.id ?? "", name, role, quote, published } });
+      await onSaved();
+    } catch (reason) {
+      setError(fail(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="admin-form cms-card" onSubmit={onSubmit}>
+      <label>Name<Input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required /></label>
+      <label>Role or congregation<span>Optional.</span><Input value={role} onChange={(event) => setRole(event.target.value)} maxLength={80} /></label>
+      <label>Testimonial<Textarea value={quote} onChange={(event) => setQuote(event.target.value)} rows={7} maxLength={1500} required /></label>
+      <label className="admin-check"><input type="checkbox" checked={published} onChange={(event) => setPublished(event.target.checked)} /> Show on the website</label>
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      <div className="admin-actions">
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
+        <Button asChild variant="outline" type="button"><Link to="/admin/testimonials">Cancel</Link></Button>
+      </div>
+    </form>
+  );
+}

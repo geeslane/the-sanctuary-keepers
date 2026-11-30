@@ -75,14 +75,14 @@ Floating WhatsApp button (bottom-right, all public pages) linking to WHATSAPP_UR
 ---- HOME (/) ----
 Sections in this order, separated with the small cross divider:
 
-3.1 HERO: full-screen-ish, background photo (open Bible / sanctuary light) with a navy gradient overlay and rays-of-light effect. Small label: "Our Vision". Large headline: "We support Christian elects and re-disciple backsliders in accordance with Christ's love and biblical principles." Two buttons: "Become a Member" (/membership) and "Our Story" (/about). Show the logo mark subtly.
+3.1 HERO: full-screen-ish, background photo (open Bible / sanctuary light) with a navy gradient overlay and rays-of-light effect. Small label: "Our Vision". Large headline: "To support God’s elect and lovingly restore those who have drifted from the faith through Christian discipleship, in accordance with Christ’s love and biblical principles." Two buttons: "Become a Member" (/membership) and "Our Story" (/about). Show the logo mark subtly.
 
 3.2 SCRIPTURE BANNER: "I will build My church, and the gates of Hades shall not prevail against it." Matthew 16:18 (NKJV)
 
 3.3 WHO WE ARE: image on one side, text on the other. Use the first three paragraphs of the About text below, then a "Read Our Story" button to /about.
 
 3.4 VISION & MISSION: two side-by-side cards.
-Vision: "To support Christian elects and re-disciple backsliders in accordance with Christ’s love and biblical principles."
+Vision: "To support God’s elect and lovingly restore those who have drifted from the faith through Christian discipleship, in accordance with Christ’s love and biblical principles."
 Mission: "To promote the Gospel of Christ by teaching scriptural principles, living the gospel, and partnering with relevant organizations"
 
 3.5 OUR OBJECTIVES: grid of 7 numbered cards (i to vii) with an icon each, text clamped to 3 lines with the full text on /vision-mission; button "See All Objectives".
@@ -135,7 +135,7 @@ End with a CTA: "Become a Member" and "Contact Us".
 ---- VISION, MISSION & OBJECTIVES (/vision-mission) ----
 PageHeader "Vision, Mission & Objectives". Three clearly separated sections with anchors #vision, #mission, #objectives (sticky in-page tab links at the top).
 
-Vision: "To support Christian elects and re-disciple backsliders in accordance with Christ’s love and biblical principles."
+Vision: "To support God’s elect and lovingly restore those who have drifted from the faith through Christian discipleship, in accordance with Christ’s love and biblical principles."
 
 Mission: "To promote the Gospel of Christ by teaching scriptural principles, living the gospel, and partnering with relevant organizations"
 
@@ -326,14 +326,14 @@ Floating WhatsApp button (bottom-right, all public pages) linking to WHATSAPP_UR
 ---- HOME (/) ----
 Sections in this order, separated with the small cross divider:
 
-3.1 HERO: full-screen-ish, background photo (open Bible / sanctuary light) with a navy gradient overlay and rays-of-light effect. Small label: "Our Vision". Large headline: "We support Christian elects and re-disciple backsliders in accordance with Christ's love and biblical principles." Two buttons: "Become a Member" (/membership) and "Our Story" (/about). Show the logo mark subtly.
+3.1 HERO: full-screen-ish, background photo (open Bible / sanctuary light) with a navy gradient overlay and rays-of-light effect. Small label: "Our Vision". Large headline: "To support God’s elect and lovingly restore those who have drifted from the faith through Christian discipleship, in accordance with Christ’s love and biblical principles." Two buttons: "Become a Member" (/membership) and "Our Story" (/about). Show the logo mark subtly.
 
 3.2 SCRIPTURE BANNER: "I will build My church, and the gates of Hades shall not prevail against it." Matthew 16:18 (NKJV)
 
 3.3 WHO WE ARE: image on one side, text on the other. Use the first three paragraphs of the About text below, then a "Read Our Story" button to /about.
 
 3.4 VISION & MISSION: two side-by-side cards.
-Vision: "To support Christian elects and re-disciple backsliders in accordance with Christ’s love and biblical principles."
+Vision: "To support God’s elect and lovingly restore those who have drifted from the faith through Christian discipleship, in accordance with Christ’s love and biblical principles."
 Mission: "To promote the Gospel of Christ by teaching scriptural principles, living the gospel, and partnering with relevant organizations"
 
 3.5 OUR OBJECTIVES: grid of 7 numbered cards (i to vii) with an icon each, text clamped to 3 lines with the full text on /vision-mission; button "See All Objectives".
@@ -386,7 +386,7 @@ End with a CTA: "Become a Member" and "Contact Us".
 ---- VISION, MISSION & OBJECTIVES (/vision-mission) ----
 PageHeader "Vision, Mission & Objectives". Three clearly separated sections with anchors #vision, #mission, #objectives (sticky in-page tab links at the top).
 
-Vision: "To support Christian elects and re-disciple backsliders in accordance with Christ’s love and biblical principles."
+Vision: "To support God’s elect and lovingly restore those who have drifted from the faith through Christian discipleship, in accordance with Christ’s love and biblical principles."
 
 Mission: "To promote the Gospel of Christ by teaching scriptural principles, living the gospel, and partnering with relevant organizations"
 

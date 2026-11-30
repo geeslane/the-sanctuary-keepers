@@ -21,8 +21,19 @@ import { Route as ManagementRouteImport } from './routes/management'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as ReportAnIssueRouteImport } from './routes/report-an-issue'
 import { Route as VisionMissionRouteImport } from './routes/vision-mission'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminArticlesRouteImport } from './routes/admin/articles'
+import { Route as AdminGalleryRouteImport } from './routes/admin/gallery'
+import { Route as AdminManagementRouteImport } from './routes/admin/management'
+import { Route as AdminNewsEventsRouteImport } from './routes/admin/news-events'
+import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
+import { Route as AdminTestimonialsRouteImport } from './routes/admin/testimonials'
 import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
+import { Route as GalleryIndexRouteImport } from './routes/gallery/index'
+import { Route as NewsEventsIndexRouteImport } from './routes/news-events/index'
+import { Route as NewsEventsSlugRouteImport } from './routes/news-events/$slug'
+import { Route as TestimonialsIndexRouteImport } from './routes/testimonials/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -84,6 +95,41 @@ const VisionMissionRoute = VisionMissionRouteImport.update({
   path: '/vision-mission',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminArticlesRoute = AdminArticlesRouteImport.update({
+  id: '/articles',
+  path: '/articles',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGalleryRoute = AdminGalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminManagementRoute = AdminManagementRouteImport.update({
+  id: '/management',
+  path: '/management',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNewsEventsRoute = AdminNewsEventsRouteImport.update({
+  id: '/news-events',
+  path: '/news-events',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTestimonialsRoute = AdminTestimonialsRouteImport.update({
+  id: '/testimonials',
+  path: '/testimonials',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
   id: '/articles/',
   path: '/articles/',
@@ -94,11 +140,31 @@ const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
   path: '/articles/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GalleryIndexRoute = GalleryIndexRouteImport.update({
+  id: '/gallery/',
+  path: '/gallery/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsEventsIndexRoute = NewsEventsIndexRouteImport.update({
+  id: '/news-events/',
+  path: '/news-events/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsEventsSlugRoute = NewsEventsSlugRouteImport.update({
+  id: '/news-events/$slug',
+  path: '/news-events/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TestimonialsIndexRoute = TestimonialsIndexRouteImport.update({
+  id: '/testimonials/',
+  path: '/testimonials/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/committees': typeof CommitteesRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
@@ -108,13 +174,23 @@ export interface FileRoutesByFullPath {
   '/membership': typeof MembershipRoute
   '/report-an-issue': typeof ReportAnIssueRoute
   '/vision-mission': typeof VisionMissionRoute
+  '/admin/articles': typeof AdminArticlesRoute
+  '/admin/gallery': typeof AdminGalleryRoute
+  '/admin/management': typeof AdminManagementRoute
+  '/admin/news-events': typeof AdminNewsEventsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/testimonials': typeof AdminTestimonialsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/news-events/$slug': typeof NewsEventsSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/articles/': typeof ArticlesIndexRoute
+  '/gallery/': typeof GalleryIndexRoute
+  '/news-events/': typeof NewsEventsIndexRoute
+  '/testimonials/': typeof TestimonialsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/committees': typeof CommitteesRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
@@ -124,14 +200,25 @@ export interface FileRoutesByTo {
   '/membership': typeof MembershipRoute
   '/report-an-issue': typeof ReportAnIssueRoute
   '/vision-mission': typeof VisionMissionRoute
+  '/admin/articles': typeof AdminArticlesRoute
+  '/admin/gallery': typeof AdminGalleryRoute
+  '/admin/management': typeof AdminManagementRoute
+  '/admin/news-events': typeof AdminNewsEventsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/testimonials': typeof AdminTestimonialsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/news-events/$slug': typeof NewsEventsSlugRoute
+  '/admin': typeof AdminIndexRoute
   '/articles': typeof ArticlesIndexRoute
+  '/gallery': typeof GalleryIndexRoute
+  '/news-events': typeof NewsEventsIndexRoute
+  '/testimonials': typeof TestimonialsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/committees': typeof CommitteesRoute
   '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
@@ -141,8 +228,19 @@ export interface FileRoutesById {
   '/membership': typeof MembershipRoute
   '/report-an-issue': typeof ReportAnIssueRoute
   '/vision-mission': typeof VisionMissionRoute
+  '/admin/articles': typeof AdminArticlesRoute
+  '/admin/gallery': typeof AdminGalleryRoute
+  '/admin/management': typeof AdminManagementRoute
+  '/admin/news-events': typeof AdminNewsEventsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/testimonials': typeof AdminTestimonialsRoute
   '/articles/$slug': typeof ArticlesSlugRoute
+  '/news-events/$slug': typeof NewsEventsSlugRoute
+  '/admin/': typeof AdminIndexRoute
   '/articles/': typeof ArticlesIndexRoute
+  '/gallery/': typeof GalleryIndexRoute
+  '/news-events/': typeof NewsEventsIndexRoute
+  '/testimonials/': typeof TestimonialsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -159,13 +257,23 @@ export interface FileRouteTypes {
     | '/membership'
     | '/report-an-issue'
     | '/vision-mission'
+    | '/admin/articles'
+    | '/admin/gallery'
+    | '/admin/management'
+    | '/admin/news-events'
+    | '/admin/settings'
+    | '/admin/testimonials'
     | '/articles/$slug'
+    | '/news-events/$slug'
+    | '/admin/'
     | '/articles/'
+    | '/gallery/'
+    | '/news-events/'
+    | '/testimonials/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/admin'
     | '/committees'
     | '/contact'
     | '/donate'
@@ -175,8 +283,19 @@ export interface FileRouteTypes {
     | '/membership'
     | '/report-an-issue'
     | '/vision-mission'
+    | '/admin/articles'
+    | '/admin/gallery'
+    | '/admin/management'
+    | '/admin/news-events'
+    | '/admin/settings'
+    | '/admin/testimonials'
     | '/articles/$slug'
+    | '/news-events/$slug'
+    | '/admin'
     | '/articles'
+    | '/gallery'
+    | '/news-events'
+    | '/testimonials'
   id:
     | '__root__'
     | '/'
@@ -191,14 +310,25 @@ export interface FileRouteTypes {
     | '/membership'
     | '/report-an-issue'
     | '/vision-mission'
+    | '/admin/articles'
+    | '/admin/gallery'
+    | '/admin/management'
+    | '/admin/news-events'
+    | '/admin/settings'
+    | '/admin/testimonials'
     | '/articles/$slug'
+    | '/news-events/$slug'
+    | '/admin/'
     | '/articles/'
+    | '/gallery/'
+    | '/news-events/'
+    | '/testimonials/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   CommitteesRoute: typeof CommitteesRoute
   ContactRoute: typeof ContactRoute
   DonateRoute: typeof DonateRoute
@@ -209,7 +339,11 @@ export interface RootRouteChildren {
   ReportAnIssueRoute: typeof ReportAnIssueRoute
   VisionMissionRoute: typeof VisionMissionRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
+  NewsEventsSlugRoute: typeof NewsEventsSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
+  GalleryIndexRoute: typeof GalleryIndexRoute
+  NewsEventsIndexRoute: typeof NewsEventsIndexRoute
+  TestimonialsIndexRoute: typeof TestimonialsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -298,6 +432,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisionMissionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/articles': {
+      id: '/admin/articles'
+      path: '/articles'
+      fullPath: '/admin/articles'
+      preLoaderRoute: typeof AdminArticlesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/gallery': {
+      id: '/admin/gallery'
+      path: '/gallery'
+      fullPath: '/admin/gallery'
+      preLoaderRoute: typeof AdminGalleryRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/management': {
+      id: '/admin/management'
+      path: '/management'
+      fullPath: '/admin/management'
+      preLoaderRoute: typeof AdminManagementRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/news-events': {
+      id: '/admin/news-events'
+      path: '/news-events'
+      fullPath: '/admin/news-events'
+      preLoaderRoute: typeof AdminNewsEventsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/testimonials': {
+      id: '/admin/testimonials'
+      path: '/testimonials'
+      fullPath: '/admin/testimonials'
+      preLoaderRoute: typeof AdminTestimonialsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/articles/': {
       id: '/articles/'
       path: '/articles'
@@ -312,13 +495,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gallery/': {
+      id: '/gallery/'
+      path: '/gallery'
+      fullPath: '/gallery/'
+      preLoaderRoute: typeof GalleryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news-events/': {
+      id: '/news-events/'
+      path: '/news-events'
+      fullPath: '/news-events/'
+      preLoaderRoute: typeof NewsEventsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news-events/$slug': {
+      id: '/news-events/$slug'
+      path: '/news-events/$slug'
+      fullPath: '/news-events/$slug'
+      preLoaderRoute: typeof NewsEventsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/testimonials/': {
+      id: '/testimonials/'
+      path: '/testimonials'
+      fullPath: '/testimonials/'
+      preLoaderRoute: typeof TestimonialsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface AdminRouteChildren {
+  AdminArticlesRoute: typeof AdminArticlesRoute
+  AdminGalleryRoute: typeof AdminGalleryRoute
+  AdminManagementRoute: typeof AdminManagementRoute
+  AdminNewsEventsRoute: typeof AdminNewsEventsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminTestimonialsRoute: typeof AdminTestimonialsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminArticlesRoute: AdminArticlesRoute,
+  AdminGalleryRoute: AdminGalleryRoute,
+  AdminManagementRoute: AdminManagementRoute,
+  AdminNewsEventsRoute: AdminNewsEventsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminTestimonialsRoute: AdminTestimonialsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   CommitteesRoute: CommitteesRoute,
   ContactRoute: ContactRoute,
   DonateRoute: DonateRoute,
@@ -329,7 +562,11 @@ const rootRouteChildren: RootRouteChildren = {
   ReportAnIssueRoute: ReportAnIssueRoute,
   VisionMissionRoute: VisionMissionRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
+  NewsEventsSlugRoute: NewsEventsSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
+  GalleryIndexRoute: GalleryIndexRoute,
+  NewsEventsIndexRoute: NewsEventsIndexRoute,
+  TestimonialsIndexRoute: TestimonialsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

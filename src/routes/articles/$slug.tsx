@@ -6,7 +6,7 @@ import { ArticleBody } from "@/components/ArticleBody";
 import { ArticleCard, PageHeader } from "@/components/MinistryUI";
 import { Button } from "@/components/ui/button";
 import { SITE_NAME, WHATSAPP_URL } from "@/config/site";
-import { formatDate, readingLabel } from "@/lib/posts";
+import { articleKind, articlePreview, formatDate, readingLabel, SERMONS_ARTICLES_LABEL } from "@/lib/posts";
 import { youtubeEmbedUrl } from "@/lib/youtube";
 
 export const Route = createFileRoute("/articles/$slug")({
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/articles/$slug")({
   head: ({ loaderData }) => {
     const article = loaderData?.article;
     const title = article ? `${article.title} | ${SITE_NAME}` : SITE_NAME;
-    const description = article?.excerpt ?? "";
+    const description = article ? articlePreview(article.body_html, 160) || article.title : "";
     const image = article?.cover_image;
     return {
       meta: [
@@ -41,7 +41,8 @@ function ArticlePage() {
   const index = published.findIndex((item) => item.slug === article.slug);
   const previous = index > 0 ? published[index - 1] : undefined;
   const next = index >= 0 ? published[index + 1] : undefined;
-  const related = published.filter((item) => item.category === article.category && item.slug !== article.slug).slice(0, 3);
+  const kind = articleKind(article.category);
+  const related = published.filter((item) => articleKind(item.category) === kind && item.slug !== article.slug).slice(0, 3);
   const video = youtubeEmbedUrl(article.video_url);
   const author = article.author ?? "";
   const initials = author.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -51,12 +52,12 @@ function ArticlePage() {
 
   return (
     <div className="page-enter">
-      <PageHeader title={article.title} crumb="Articles" />
+      <PageHeader title={article.title} crumb={SERMONS_ARTICLES_LABEL} />
       <article className="content-band">
         <div className="container">
           {article.cover_image && <img className="article-cover" src={article.cover_image} alt={article.title} />}
           <header className="article-heading">
-            <span className="article-tags">{article.category}</span>
+            <span className="article-tags">{kind}</span>
             <h1>{article.title}</h1>
             <p className="article-meta">
               {author && <span className="team-avatar" style={{ width: "2rem", height: "2rem", margin: 0, fontSize: "0.8rem" }} aria-hidden="true">{initials}</span>}
@@ -93,13 +94,13 @@ function ArticlePage() {
           </div>
           {related.length > 0 && (
             <section>
-              <h2>Related articles</h2>
+              <h2>Related {kind === "Sermon" ? "sermons" : "articles"}</h2>
               <div className="post-grid">
                 {related.map((item) => <ArticleCard key={item.id} article={item} readingTime={readingLabel(item)} />)}
               </div>
             </section>
           )}
-          <nav className="article-cta" aria-label="More articles">
+          <nav className="article-cta" aria-label={`More ${SERMONS_ARTICLES_LABEL.toLowerCase()}`}>
             {previous && <Button asChild variant="outline"><Link to="/articles/$slug" params={{ slug: previous.slug }}>Previous: {previous.title}</Link></Button>}
             {next && <Button asChild variant="outline"><Link to="/articles/$slug" params={{ slug: next.slug }}>Next: {next.title}</Link></Button>}
           </nav>

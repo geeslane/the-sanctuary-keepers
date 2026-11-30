@@ -1,4 +1,4 @@
-export function youtubeEmbedUrl(url: string | null | undefined) {
+function youtubeVideoId(url: string | null | undefined) {
   if (!url) return null;
   try {
     const parsed = new URL(url.trim());
@@ -11,11 +11,22 @@ export function youtubeEmbedUrl(url: string | null | undefined) {
       else id = parsed.searchParams.get("v") ?? "";
     }
     id = id.split("?")[0]?.split("/")[0] ?? "";
-    if (!/^[\w-]{11}$/.test(id)) return null;
-    return `https://www.youtube-nocookie.com/embed/${id}`;
+    return /^[\w-]{11}$/.test(id) ? id : null;
   } catch {
     return null;
   }
+}
+
+export function youtubeEmbedUrl(url: string | null | undefined) {
+  const id = youtubeVideoId(url);
+  if (!id) return null;
+  return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
+}
+
+export function youtubeThumbUrl(url: string | null | undefined) {
+  const id = youtubeVideoId(url);
+  if (!id) return null;
+  return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 }
 
 export function youtubeFrame(url: string) {

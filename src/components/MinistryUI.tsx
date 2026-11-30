@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  ArrowDown, ArrowRight, Bird, BookOpen, ChevronDown, Church, Cross, Facebook,
+  ArrowDown, ArrowRight, Bird, BookOpen, CalendarDays, ChevronDown, Church, Cross, Facebook,
   Flame, HandHeart, Heart, Instagram, Mail, Menu, Music2, Phone, Shield, Sprout, Users,
   X, Youtube, type LucideIcon,
 } from "lucide-react";
@@ -9,15 +9,21 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { images, imageAlt } from "@/config/images";
-import { APPLICATION_FORM_URL, FACEBOOK_URL, INSTAGRAM_URL, PHONE, PRESIDENT_NAME, SITE_NAME, SITE_SHORT, TAGLINE, WHATSAPP_URL, YOUTUBE_URL } from "@/config/site";
-import type { Article, TeamMember } from "@/components/ArticleDataProvider";
+import { APPLICATION_FORM_URL, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONES, PRESIDENT_NAME, SITE_NAME, SITE_SHORT, TAGLINE, WHATSAPP_URL, YOUTUBE_URL } from "@/config/site";
+import { useMinistryData } from "@/components/ArticleDataProvider";
+import type { Article, NewsEvent, TeamMember } from "@/components/ArticleDataProvider";
+import { visionText } from "@/lib/ministry-content";
+import { formatEventRange, kindLabel } from "@/lib/news-events";
+import { articleKind, articlePreview, formatDate } from "@/lib/posts";
 const logoSrc = "/favicon.png";
 
 const menu = [
   { label: "Home", to: "/" as const },
-  { label: "About Us", children: [{ label: "Our Story", to: "/about" as const }, { label: "Vision, Mission & Objectives", to: "/vision-mission" as const }] },
-  { label: "Membership", children: [{ label: "Requirements", to: "/membership" as const, hash: "requirements" }, { label: "Mode of Application", to: "/membership" as const, hash: "application" }, { label: "Committees", to: "/committees" as const }] },
-  { label: "Articles", to: "/articles" as const },
+  { label: "About Us", children: [{ label: "Our Story", to: "/about" as const }, { label: "Membership", to: "/membership" as const }] },
+  { label: "Sermons & Articles", to: "/articles" as const },
+  { label: "News & Events", to: "/news-events" as const },
+  { label: "Gallery", to: "/gallery" as const },
+  { label: "Testimonials", to: "/testimonials" as const },
   { label: "Contact", to: "/contact" as const },
 ] as const;
 
@@ -47,10 +53,24 @@ export function SiteHeader() {
       <div className="header-inner">
         <Brand />
         <nav className="desktop-nav" aria-label="Main navigation">
-          {menu.map((item) => item.children ? (
+          {menu.map((item) => "children" in item ? (
             <div className="nav-dropdown" key={item.label}>
               <button className={`nav-link${item.children.some((child) => active(child.to)) ? " is-active" : ""}`} type="button" aria-haspopup="true">{item.label}<ChevronDown size={14} /></button>
-              <div className="dropdown-panel">{item.children.map((child) => <Link key={child.label} to={child.to} {...("hash" in child ? { hash: child.hash } : {})} className={`dropdown-link${active(child.to) ? " is-active" : ""}`} aria-current={active(child.to) ? "page" : undefined}>{child.label}</Link>)}</div>
+              <div className="dropdown-panel">
+                <div className="dropdown-panel-inner">
+                  {item.children.map((child) => (
+                    <Link
+                      key={child.label}
+                      to={child.to}
+                      {...("hash" in child ? { hash: child.hash } : {})}
+                      className={`dropdown-link${active(child.to) ? " is-active" : ""}`}
+                      aria-current={active(child.to) ? "page" : undefined}
+                    >
+                      {child.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
           ) : <Link key={item.to} to={item.to} className={`nav-link${active(item.to) ? " is-active" : ""}`} aria-current={active(item.to) ? "page" : undefined}>{item.label}</Link>)}
         </nav>
@@ -62,7 +82,7 @@ export function SiteHeader() {
             <SheetContent side="right" className="mobile-drawer">
               <div className="drawer-heading"><SheetTitle><Brand /></SheetTitle></div>
               <nav className="mobile-nav" aria-label="Mobile navigation">
-                {menu.map((item) => item.children ? (
+                {menu.map((item) => "children" in item ? (
                     <Accordion key={item.label} type="single" collapsible>
                     <AccordionItem value={item.label} className="mobile-accordion-item">
                       <AccordionTrigger>{item.label}</AccordionTrigger>
@@ -83,21 +103,31 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const { presidentEmail } = useMinistryData();
+  const email = presidentEmail || EMAIL;
   return (
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-brand-column">
           <Brand footer />
-          <p>We support Christian elects and re-disciple backsliders in accordance with Christ's love and biblical principles.</p>
+          <p>{visionText}</p>
           <div className="footer-socials">
             <a className="footer-social" href={FACEBOOK_URL} target="_blank" rel="noreferrer" aria-label="Visit The Sanctuary Keepers on Facebook"><Facebook size={17} /></a>
             <a className="footer-social" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Visit The Sanctuary Keepers on Instagram"><Instagram size={17} /></a>
             <a className="footer-social" href={YOUTUBE_URL} target="_blank" rel="noreferrer" aria-label="Visit The Sanctuary Keepers on YouTube"><Youtube size={17} /></a>
           </div>
         </div>
-        <div className="footer-column"><h2>Quick Links</h2><Link to="/about">Our Story</Link><Link to="/vision-mission">Vision, Mission & Objectives</Link><Link to="/membership">Membership</Link><Link to="/articles">Articles</Link><Link to="/contact">Contact Us</Link></div>
-        <div className="footer-column"><h2>Committees</h2><Link to="/committees" hash="membership-committee">Membership Committee</Link><Link to="/committees" hash="media-and-editorial-service-committee">Media and Editorial Service</Link><Link to="/committees" hash="christian-aid-service-committee">Christian Aid Service</Link><Link to="/committees" hash="christian-mediation-committee">Christian Mediation</Link><Link to="/committees" hash="disciplinary-committee">Disciplinary Committee</Link></div>
-        <div className="footer-column footer-contact"><h2>Contact</h2><a href={`tel:${PHONE}`}>{PHONE}</a><p className="footer-scripture">“Be holy, for I am holy.”<br /><span>1 Peter 1:16 (NKJV)</span></p><Link to="/admin" className="admin-link">Admin</Link></div>
+        <div className="footer-column"><h2>Quick Links</h2><Link to="/about">Our Story</Link><Link to="/management">Management</Link><Link to="/membership">Membership</Link><Link to="/articles">Sermons & Articles</Link><Link to="/news-events">News & Events</Link><Link to="/gallery">Gallery</Link><Link to="/testimonials">Testimonials</Link><Link to="/testimonials" search={{ share: true }}>Share a testimonial</Link><Link to="/contact">Contact Us</Link></div>
+        <div className="footer-column"><h2>Committees</h2><Link to="/management" hash="membership-committee">Membership Committee</Link><Link to="/management" hash="media-and-editorial-service-committee">Media and Editorial Service</Link><Link to="/management" hash="christian-aid-service-committee">Christian Aid Service</Link><Link to="/management" hash="christian-mediation-committee">Christian Mediation</Link><Link to="/management" hash="disciplinary-committee">Disciplinary Committee</Link></div>
+        <div className="footer-column footer-contact">
+          <h2>Contact</h2>
+          {PHONES.map((line) => (
+            <a key={line.number} href={`tel:${line.number}`}>{line.number}</a>
+          ))}
+          <a href={`mailto:${email}`}>{email}</a>
+          <p className="footer-scripture">“Be holy, for I am holy.”<br /><span>1 Peter 1:16 (NKJV)</span></p>
+          <Link to="/admin" className="admin-link">Admin</Link>
+        </div>
       </div>
       <div className="footer-bottom"><span>© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</span><span>{TAGLINE}</span></div>
     </footer>
@@ -144,19 +174,38 @@ export function ObjectiveCard({ numeral, text, icon, open = false }: { numeral: 
 }
 
 export function CommitteeCard({ committee }: { committee: (typeof import("@/lib/ministry-content"))["committees"][number] }) {
-  return <article className="committee-card" id={committee.slug}><div className="committee-icon"><TopicIcon name={committee.icon} /></div><h2>{committee.title}</h2><p>{committee.summary}</p><Link to="/committees" hash={committee.slug} className="text-link">Explore committee <ArrowRight size={14} /></Link></article>;
+  return <article className="committee-card" id={committee.slug}><div className="committee-icon"><TopicIcon name={committee.icon} /></div><h2>{committee.title}</h2><p>{committee.summary}</p><Link to="/management" hash={committee.slug} className="text-link">Explore committee <ArrowRight size={14} /></Link></article>;
 }
 
 export function ArticleCard({ article, readingTime, authorLabel, action = "Read more" }: { article: Article; readingTime?: string; authorLabel?: string; action?: string }) {
   const author = authorLabel ?? article.author;
+  const preview = articlePreview(article.body_html);
   return <article className="post-card">
     <Link to="/articles/$slug" params={{ slug: article.slug }} className="post-image-link">
       {article.cover_image ? <img className="post-image" src={article.cover_image} alt={article.title} loading="lazy" /> : <div className="post-image-placeholder"><BookOpen size={28} /></div>}
-      <span className="category-badge">{article.category}</span>
+      <span className="category-badge">{articleKind(article.category)}</span>
     </Link>
     <div className="post-copy"><p className="post-date">{article.published_at ? new Date(article.published_at).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" }) : ""}{author ? ` · ${author}` : ""}{readingTime ? ` · ${readingTime}` : ""}</p>
-      <h3><Link to="/articles/$slug" params={{ slug: article.slug }}>{article.title}</Link></h3><p className="post-excerpt">{article.excerpt}</p><Link to="/articles/$slug" params={{ slug: article.slug }} className="text-link">{action} <ArrowRight size={15} /></Link></div>
+      <h3><Link to="/articles/$slug" params={{ slug: article.slug }}>{article.title}</Link></h3>{preview && <p className="post-excerpt">{preview}</p>}<Link to="/articles/$slug" params={{ slug: article.slug }} className="text-link">{action} <ArrowRight size={15} /></Link></div>
   </article>;
+}
+
+export function NewsEventCard({ item, action = "Read more" }: { item: NewsEvent; action?: string }) {
+  const when = item.kind === "event" ? formatEventRange(item) : formatDate(item.published_at);
+  return (
+    <article className="post-card">
+      <Link to="/news-events/$slug" params={{ slug: item.slug }} className="post-image-link">
+        {item.cover_image ? <img className="post-image" src={item.cover_image} alt={item.title} loading="lazy" /> : <div className="post-image-placeholder"><CalendarDays size={28} /></div>}
+        <span className="category-badge">{kindLabel(item.kind)}</span>
+      </Link>
+      <div className="post-copy">
+        <p className="post-date">{when}{item.location ? ` · ${item.location}` : ""}</p>
+        <h3><Link to="/news-events/$slug" params={{ slug: item.slug }}>{item.title}</Link></h3>
+        <p className="post-excerpt">{item.excerpt}</p>
+        <Link to="/news-events/$slug" params={{ slug: item.slug }} className="text-link">{action} <ArrowRight size={15} /></Link>
+      </div>
+    </article>
+  );
 }
 
 export function PostSkeletons() { return <div className="post-grid">{[0, 1, 2].map((item) => <div className="post-skeleton" key={item}><div /><span /><span /></div>)}</div>; }

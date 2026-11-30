@@ -34,10 +34,16 @@ export function articleBodyToHtml(value: string) {
   return text.split(/\n{2,}/).map(paragraphHtml).join("");
 }
 
-export function appendArticleImage(body: string, url: string) {
-  const html = articleBodyToHtml(body);
-  const image = `<p><img src="${escapeHtml(url)}" alt=""></p>`;
-  return html ? `${html}${image}` : image;
+/** Picks a page address for a new article that no other article is using yet. */
+export function uniqueSlug(title: string, taken: Iterable<string>) {
+  const used = new Set(taken);
+  const base = slugifyTitle(title) || "article";
+  if (!used.has(base)) return base;
+  for (let count = 2; ; count += 1) {
+    const suffix = `-${count}`;
+    const candidate = `${base.slice(0, 80 - suffix.length).replace(/-+$/, "")}${suffix}`;
+    if (!used.has(candidate)) return candidate;
+  }
 }
 
 export function cleanArticleHtml(html: string) {

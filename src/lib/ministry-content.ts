@@ -1,4 +1,4 @@
-export const visionText = "To support Christian elects and re-disciple backsliders in accordance with Christ’s love and biblical principles.";
+export const visionText = "To support God’s elect and lovingly restore those who have drifted from the faith through Christian discipleship, in accordance with Christ’s love and biblical principles.";
 export const missionText = "To promote the Gospel of Christ by teaching scriptural principles, living the gospel, and partnering with relevant organizations";
 
 export const objectives = [
