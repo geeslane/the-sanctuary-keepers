@@ -1,7 +1,7 @@
 export const heroSlides = [
   {
     src: "/hero-banner.jpg",
-    alt: "A model of the biblical tabernacle sanctuary",
+    alt: "An empty wooden sanctuary with pews and soft natural light",
     position: "center center",
     kicker: "",
     headline: "TSK, We Keep The Sanctuary.",
@@ -9,8 +9,8 @@ export const heroSlides = [
   },
   {
     src: "/hero-slider.jpg",
-    alt: "A church family gathered together after worship",
-    position: "center 22%",
+    alt: "Youth and adults embracing in fellowship in the sanctuary",
+    position: "center 30%",
     kicker: "Our Vision",
     headline: "",
     durationMs: 8000,

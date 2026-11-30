@@ -347,12 +347,13 @@ img, video, svg { max-width: 100%; }
 .article-cta { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
 .team-grid { display: grid; gap: 1rem; }
 .team-card { display: flex; min-height: 16rem; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--card); text-align: center; transition: transform .2s ease, box-shadow .2s ease; }
-.team-avatar { display: grid; width: 5rem; aspect-ratio: 1; place-items: center; margin-bottom: 1rem; border: 2px solid color-mix(in oklab, var(--violet) 32%, var(--border)); border-radius: 50%; background: var(--lavender); color: var(--royal); font: 600 1.55rem var(--font-display); }
-.team-photo { width: 5rem; aspect-ratio: 1; margin-bottom: 1rem; border-radius: 50%; object-fit: cover; object-position: center 15%; }
+.team-avatar { display: grid; width: 11rem; aspect-ratio: 1; place-items: center; margin-bottom: 1rem; border: 2px solid color-mix(in oklab, var(--violet) 32%, var(--border)); border-radius: 50%; background: var(--lavender); color: var(--royal); font: 600 1.55rem var(--font-display); }
+.team-photo { width: 11rem; aspect-ratio: 1; margin-bottom: 1rem; border: 2px solid color-mix(in oklab, var(--violet) 32%, var(--border)); border-radius: 50%; object-fit: cover; object-position: center 18%; }
 .team-card h2 { margin: .25rem 0; color: var(--navy); font: 600 1.3rem var(--font-display); }
 .team-card > p { margin: .25rem 0; color: var(--violet); font-size: .82rem; font-weight: 600; }
 .team-card > span { margin-top: .5rem; color: var(--muted-foreground); font-size: .85rem; }
 .content-note { color: var(--muted-foreground); font-size: .9rem; line-height: 1.7; }
+.leadership-reach { margin-top: .85rem; }
 .inline-link { color: var(--royal); text-decoration: underline; text-underline-offset: .18rem; }
 .post-grid { display: grid; gap: 1rem; }
 .post-card { overflow: hidden; border: 1px solid var(--border); border-radius: .5rem; background: var(--card); box-shadow: 0 8px 24px color-mix(in oklab, var(--navy) 5%, transparent); transition: transform .2s ease, box-shadow .2s ease; }
@@ -695,7 +696,7 @@ img, video, svg { max-width: 100%; }
   .share-dialog { width: calc(100vw - 1.5rem); max-width: calc(100vw - 1.5rem); }
   .floating-whatsapp { right: .75rem; bottom: .75rem; }
   .back-to-top { right: .85rem; bottom: 4.4rem; }
-  .team-photo, .team-avatar { width: 4.5rem; }
+  .team-photo, .team-avatar { width: 9rem; }
   .committee-photo { max-height: 14rem; object-position: center 18%; }
 }
 @media (prefers-reduced-motion: reduce) {

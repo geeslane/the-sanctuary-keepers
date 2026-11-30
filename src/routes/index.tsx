@@ -4,14 +4,14 @@ import { ArrowRight, Bird, Flame, HandHeart, Heart, Shield, Sprout } from "lucid
 import { Button } from "@/components/ui/button";
 import { useMinistryData } from "@/components/ArticleDataProvider";
 import {
-  ArticleCard, CommitteeCard, CTABand, EmptyState, MinistryImage, ObjectiveCard,
+  ArticleCard, CTABand, EmptyState, MinistryImage, ObjectiveCard,
   PostSkeletons, ScriptureBlock, SectionBand, SectionTitle,
 } from "@/components/MinistryUI";
 import { ShareTestimonialDialog } from "@/components/ShareTestimonialDialog";
 import { heroSlides } from "@/config/images";
 import { APPLICATION_FORM_URL } from "@/config/site";
 import {
-  aboutParagraphs, committees, matthewVerse, missionText, objectiveIcons, objectives, romanNumerals, visionText,
+  aboutParagraphs, matthewVerse, missionText, objectiveIcons, objectives, romanNumerals, visionText,
 } from "@/lib/ministry-content";
 import { pageMeta } from "@/lib/seo";
 
@@ -142,13 +142,6 @@ function HomePage() {
           </>
         }
       />
-
-      <SectionBand>
-        <SectionTitle>Our Committees</SectionTitle>
-        <div className="committee-grid">
-          {committees.map((committee) => <CommitteeCard key={committee.slug} committee={committee} />)}
-        </div>
-      </SectionBand>
 
       <SectionBand className="band-lavender">
         <SectionTitle>Latest Sermons & Articles</SectionTitle>

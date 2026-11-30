@@ -28,7 +28,7 @@ function ManagementPage() {
           ) : (
             <div className="team-grid">{members.map((member) => <TeamCard key={member.id} member={member} />)}</div>
           )}
-          <p className="content-note">To reach our President, see the <Link to="/contact" className="inline-link">Contact page</Link>.</p>
+          <p className="content-note leadership-reach">To reach our President, see the <Link to="/contact" className="inline-link">Contact page</Link>.</p>
         </div>
       </section>
 
