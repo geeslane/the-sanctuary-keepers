@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Plus } from "lucide-react";
 import { AdminPageHeader, FieldError, hasArticleText, RequiredMark } from "@/components/AdminShell";
 import { ArticleEditor } from "@/components/ArticleEditor";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -66,6 +67,7 @@ function NewsEventsAdmin() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<AdminNewsEvent | null>(null);
 
   const fail = useCallback((reason: unknown) => {
     const message = errorMessage(reason);
@@ -97,15 +99,16 @@ function NewsEventsAdmin() {
     await navigate({ search: {} });
   }
 
-  async function onDelete(item: AdminNewsEvent) {
-    if (!window.confirm(`Delete “${item.title}”?`)) return;
-    setDeleting(item.id);
+  async function onDelete() {
+    if (!pendingDelete) return;
+    setDeleting(pendingDelete.id);
     setError("");
     setNotice("");
     try {
-      await deleteNewsEvent({ data: { id: item.id } });
-      setItems((current) => current?.filter((row) => row.id !== item.id) ?? current);
-      setNotice(`Deleted “${item.title}”.`);
+      await deleteNewsEvent({ data: { id: pendingDelete.id } });
+      setItems((current) => current?.filter((row) => row.id !== pendingDelete.id) ?? current);
+      setNotice(`Deleted “${pendingDelete.title}”.`);
+      setPendingDelete(null);
       window.dispatchEvent(new Event(NEWS_EVENTS_CHANGED));
     } catch (reason) {
       setError(fail(reason));
@@ -152,13 +155,21 @@ function NewsEventsAdmin() {
                 <div className="cms-row-actions">
                   <Button asChild variant="outline" size="sm"><Link to="/admin/news-events" search={{ edit: item.id }}>Edit</Link></Button>
                   {item.published && <Button asChild variant="outline" size="sm"><Link to="/news-events/$slug" params={{ slug: item.slug }} target="_blank">View</Link></Button>}
-                  <Button type="button" variant="outline" size="sm" className="cms-danger" disabled={deleting !== ""} onClick={() => onDelete(item)}>{deleting === item.id ? "Deleting…" : "Delete"}</Button>
+                  <Button type="button" variant="outline" size="sm" className="cms-danger" disabled={deleting !== ""} onClick={() => setPendingDelete(item)}>Delete</Button>
                 </div>
               </li>
             ))}
           </ul>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => { if (!open) setPendingDelete(null); }}
+        title="Delete this item?"
+        description={pendingDelete ? `Delete “${pendingDelete.title}”? This cannot be undone.` : ""}
+        busy={Boolean(pendingDelete && deleting === pendingDelete.id)}
+        onConfirm={onDelete}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Plus } from "lucide-react";
 import { AdminPageHeader, FieldError, hasArticleText, RequiredMark } from "@/components/AdminShell";
 import { ArticleEditor } from "@/components/ArticleEditor";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorMessage, isSignedOutError, useAdminSession } from "@/lib/admin-session";
@@ -57,6 +58,7 @@ function ArticlesAdmin() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<AdminArticle | null>(null);
 
   const fail = useCallback((reason: unknown) => {
     const message = errorMessage(reason);
@@ -104,15 +106,16 @@ function ArticlesAdmin() {
     await navigate({ search: {} });
   }
 
-  async function onDelete(article: AdminArticle) {
-    if (!window.confirm(`Delete “${article.title}”?`)) return;
-    setDeleting(article.id);
+  async function onDelete() {
+    if (!pendingDelete) return;
+    setDeleting(pendingDelete.id);
     setError("");
     setNotice("");
     try {
-      await deleteArticle({ data: { id: article.id } });
-      setArticles((current) => current?.filter((item) => item.id !== article.id) ?? current);
-      setNotice(`Deleted “${article.title}”.`);
+      await deleteArticle({ data: { id: pendingDelete.id } });
+      setArticles((current) => current?.filter((item) => item.id !== pendingDelete.id) ?? current);
+      setNotice(`Deleted “${pendingDelete.title}”.`);
+      setPendingDelete(null);
       window.dispatchEvent(new Event(ARTICLES_CHANGED));
     } catch (reason) {
       setError(fail(reason));
@@ -170,7 +173,7 @@ function ArticlesAdmin() {
                     <div className="cms-row-actions">
                       <Button asChild variant="outline" size="sm"><Link to="/admin/articles" search={{ edit: article.id }}>Edit</Link></Button>
                       {article.published && <Button asChild variant="outline" size="sm"><Link to="/articles/$slug" params={{ slug: article.slug }} target="_blank">View</Link></Button>}
-                      <Button type="button" variant="outline" size="sm" className="cms-danger" disabled={deleting !== ""} onClick={() => onDelete(article)}>{deleting === article.id ? "Deleting…" : "Delete"}</Button>
+                      <Button type="button" variant="outline" size="sm" className="cms-danger" disabled={deleting !== ""} onClick={() => setPendingDelete(article)}>Delete</Button>
                     </div>
                   </li>
                 ))}
@@ -179,6 +182,14 @@ function ArticlesAdmin() {
           )}
         </>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => { if (!open) setPendingDelete(null); }}
+        title="Delete this item?"
+        description={pendingDelete ? `Delete “${pendingDelete.title}”? This cannot be undone.` : ""}
+        busy={Boolean(pendingDelete && deleting === pendingDelete.id)}
+        onConfirm={onDelete}
+      />
     </div>
   );
 }

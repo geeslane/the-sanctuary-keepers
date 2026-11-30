@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Plus } from "lucide-react";
 import { AdminPageHeader } from "@/components/AdminShell";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -33,6 +34,10 @@ function TestimonialsAdmin() {
   const [filter, setFilter] = useState<ListFilter>("All");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<AdminTestimonial | null>(null);
+  const [pendingRemove, setPendingRemove] = useState<AdminTestimonial | null>(null);
+  const [deleting, setDeleting] = useState("");
+  const [removing, setRemoving] = useState("");
 
   const fail = useCallback((reason: unknown) => {
     const message = errorMessage(reason);
@@ -61,6 +66,44 @@ function TestimonialsAdmin() {
 
   function changed() {
     window.dispatchEvent(new Event(TESTIMONIALS_CHANGED));
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(pendingDelete.id);
+    setError("");
+    setNotice("");
+    try {
+      await deleteTestimonial({ data: { id: pendingDelete.id } });
+      setItems((current) => current?.filter((row) => row.id !== pendingDelete.id) ?? current);
+      setNotice("Deleted.");
+      setPendingDelete(null);
+      changed();
+    } catch (reason) {
+      setError(fail(reason));
+    } finally {
+      setDeleting("");
+    }
+  }
+
+  async function confirmRemove() {
+    if (!pendingRemove) return;
+    setRemoving(pendingRemove.id);
+    setError("");
+    setNotice("");
+    try {
+      await setTestimonialStatus({ data: { id: pendingRemove.id, status: "declined" } });
+      setItems((current) =>
+        current?.map((row) => (row.id === pendingRemove.id ? { ...row, status: "declined" as const } : row)) ?? current,
+      );
+      setNotice("Removed from the website.");
+      setPendingRemove(null);
+      changed();
+    } catch (reason) {
+      setError(fail(reason));
+    } finally {
+      setRemoving("");
+    }
   }
 
   if (review) {
@@ -136,7 +179,14 @@ function TestimonialsAdmin() {
                     <span className="cms-cell">{formatDate(item.created_at)}</span>
                     <span className="cms-cell">{testimonialStatusLabel(item.status)}</span>
                     <span className="cms-row-actions">
-                      <Button asChild variant="outline" size="sm"><Link to="/admin/testimonials" search={{ review: item.id }}>Review</Link></Button>
+                      {item.status === "published" ? (
+                        <Button type="button" variant="outline" size="sm" disabled={removing !== "" || deleting !== ""} onClick={() => setPendingRemove(item)}>
+                          Remove from website
+                        </Button>
+                      ) : (
+                        <Button asChild variant="outline" size="sm"><Link to="/admin/testimonials" search={{ review: item.id }}>Review</Link></Button>
+                      )}
+                      <Button type="button" variant="outline" size="sm" className="cms-danger" disabled={deleting !== "" || removing !== ""} onClick={() => setPendingDelete(item)}>Delete</Button>
                     </span>
                   </li>
                 ))}
@@ -146,6 +196,24 @@ function TestimonialsAdmin() {
           )}
         </>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => { if (!open) setPendingDelete(null); }}
+        title="Delete this testimonial?"
+        description={pendingDelete ? `Delete the testimonial from ${pendingDelete.author_name}? This cannot be undone.` : ""}
+        busy={Boolean(pendingDelete && deleting === pendingDelete.id)}
+        onConfirm={confirmDelete}
+      />
+      <ConfirmDialog
+        open={Boolean(pendingRemove)}
+        onOpenChange={(open) => { if (!open) setPendingRemove(null); }}
+        title="Remove from the website?"
+        description={pendingRemove ? `Remove the testimonial from ${pendingRemove.author_name} from the website?` : ""}
+        confirmLabel="Remove"
+        busyLabel="Removing…"
+        busy={Boolean(pendingRemove && removing === pendingRemove.id)}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 }
@@ -153,13 +221,20 @@ function TestimonialsAdmin() {
 function ReviewCard({ item, fail, onDone }: { item: AdminTestimonial; fail: (reason: unknown) => string; onDone: (message: string) => Promise<void> }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   async function decide(status: "published" | "declined") {
     setBusy(status);
     setError("");
     try {
       await setTestimonialStatus({ data: { id: item.id, status } });
-      await onDone(status === "published" ? "Added to the website." : "Left off the website.");
+      await onDone(
+        status === "published"
+          ? "Added to the website."
+          : item.status === "published"
+            ? "Removed from the website."
+            : "Left off the website.",
+      );
     } catch (reason) {
       setError(fail(reason));
     } finally {
@@ -168,11 +243,11 @@ function ReviewCard({ item, fail, onDone }: { item: AdminTestimonial; fail: (rea
   }
 
   async function remove() {
-    if (!window.confirm(`Delete the testimonial from ${item.author_name}?`)) return;
     setBusy("delete");
     setError("");
     try {
       await deleteTestimonial({ data: { id: item.id } });
+      setConfirmDelete(false);
       await onDone("Deleted.");
     } catch (reason) {
       setError(fail(reason));
@@ -181,6 +256,8 @@ function ReviewCard({ item, fail, onDone }: { item: AdminTestimonial; fail: (rea
     }
   }
 
+  const onWebsite = item.status === "published";
+
   return (
     <article className="cms-card testimony-review">
       <p className="cms-cell">{testimonialStatusLabel(item.status)} · {formatDate(item.created_at)}</p>
@@ -188,10 +265,34 @@ function ReviewCard({ item, fail, onDone }: { item: AdminTestimonial; fail: (rea
       <p><strong>{item.author_name}</strong>{item.role ? ` · ${item.role}` : ""}</p>
       {error && <p className="admin-error" role="alert">{error}</p>}
       <div className="admin-actions">
-        <Button type="button" disabled={Boolean(busy)} onClick={() => decide("published")}>{busy === "published" ? "Adding…" : "Add to website"}</Button>
-        <Button type="button" variant="outline" disabled={Boolean(busy)} onClick={() => decide("declined")}>{busy === "declined" ? "Saving…" : "Don't add"}</Button>
-        <Button type="button" variant="outline" disabled={Boolean(busy)} onClick={remove}>{busy === "delete" ? "Deleting…" : "Delete"}</Button>
+        {onWebsite ? (
+          <Button type="button" variant="outline" disabled={Boolean(busy)} onClick={() => decide("declined")}>
+            {busy === "declined" ? "Removing…" : "Remove from website"}
+          </Button>
+        ) : (
+          <>
+            <Button type="button" disabled={Boolean(busy)} onClick={() => decide("published")}>
+              {busy === "published" ? "Adding…" : "Add to website"}
+            </Button>
+            {item.status === "pending" && (
+              <Button type="button" variant="outline" disabled={Boolean(busy)} onClick={() => decide("declined")}>
+                {busy === "declined" ? "Saving…" : "Don't add"}
+              </Button>
+            )}
+          </>
+        )}
+        <Button type="button" variant="outline" className="cms-danger" disabled={Boolean(busy)} onClick={() => setConfirmDelete(true)}>
+          Delete
+        </Button>
       </div>
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title="Delete this testimonial?"
+        description={`Delete the testimonial from ${item.author_name}? This cannot be undone.`}
+        busy={busy === "delete"}
+        onConfirm={remove}
+      />
     </article>
   );
 }

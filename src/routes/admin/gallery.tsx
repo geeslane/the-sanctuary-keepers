@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Plus } from "lucide-react";
 import { AdminPageHeader, FieldError, RequiredMark } from "@/components/AdminShell";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -58,6 +59,7 @@ function GalleryAdmin() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<AdminGalleryItem | null>(null);
 
   const fail = useCallback((reason: unknown) => {
     const message = errorMessage(reason);
@@ -95,15 +97,16 @@ function GalleryAdmin() {
     await navigate({ search: {} });
   }
 
-  async function onDelete(item: AdminGalleryItem) {
-    if (!window.confirm(`Delete “${item.title}”?`)) return;
-    setDeleting(item.id);
+  async function onDelete() {
+    if (!pendingDelete) return;
+    setDeleting(pendingDelete.id);
     setError("");
     setNotice("");
     try {
-      await deleteGalleryItem({ data: { id: item.id } });
-      setItems((current) => current?.filter((row) => row.id !== item.id) ?? current);
-      setNotice(`Deleted “${item.title}”.`);
+      await deleteGalleryItem({ data: { id: pendingDelete.id } });
+      setItems((current) => current?.filter((row) => row.id !== pendingDelete.id) ?? current);
+      setNotice(`Deleted “${pendingDelete.title}”.`);
+      setPendingDelete(null);
       window.dispatchEvent(new Event(GALLERY_CHANGED));
     } catch (reason) {
       setError(fail(reason));
@@ -157,9 +160,7 @@ function GalleryAdmin() {
                   <span className="cms-cell">{item.published ? "Published" : "Draft"}</span>
                   <span className="cms-row-actions">
                     <Button asChild variant="outline" size="sm"><Link to="/admin/gallery" search={{ edit: item.id }}>Edit</Link></Button>
-                    <Button type="button" variant="outline" size="sm" disabled={deleting === item.id} onClick={() => onDelete(item)}>
-                      {deleting === item.id ? "Deleting…" : "Delete"}
-                    </Button>
+                    <Button type="button" variant="outline" size="sm" className="cms-danger" disabled={deleting !== ""} onClick={() => setPendingDelete(item)}>Delete</Button>
                   </span>
                 </li>
               ))}
@@ -168,6 +169,14 @@ function GalleryAdmin() {
           </div>
         </>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => { if (!open) setPendingDelete(null); }}
+        title="Delete this gallery item?"
+        description={pendingDelete ? `Delete “${pendingDelete.title}”? This cannot be undone.` : ""}
+        busy={Boolean(pendingDelete && deleting === pendingDelete.id)}
+        onConfirm={onDelete}
+      />
     </div>
   );
 }

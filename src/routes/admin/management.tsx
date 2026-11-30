@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Plus } from "lucide-react";
 import { AdminPageHeader, FieldError, RequiredMark } from "@/components/AdminShell";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,6 +53,7 @@ function ManagementAdmin() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<AdminTeamMember | null>(null);
 
   const fail = useCallback((reason: unknown) => {
     const message = errorMessage(reason);
@@ -83,15 +85,16 @@ function ManagementAdmin() {
     await navigate({ search: {} });
   }
 
-  async function onDelete(item: AdminTeamMember) {
-    if (!window.confirm(`Delete “${item.name}”?`)) return;
-    setDeleting(item.id);
+  async function onDelete() {
+    if (!pendingDelete) return;
+    setDeleting(pendingDelete.id);
     setError("");
     setNotice("");
     try {
-      await deleteTeamMember({ data: { id: item.id } });
-      setItems((current) => current?.filter((row) => row.id !== item.id) ?? current);
-      setNotice(`Deleted “${item.name}”.`);
+      await deleteTeamMember({ data: { id: pendingDelete.id } });
+      setItems((current) => current?.filter((row) => row.id !== pendingDelete.id) ?? current);
+      setNotice(`Deleted “${pendingDelete.name}”.`);
+      setPendingDelete(null);
       window.dispatchEvent(new Event(MANAGEMENT_CHANGED));
     } catch (reason) {
       setError(fail(reason));
@@ -148,15 +151,21 @@ function ManagementAdmin() {
                 <span className="cms-cell">{item.visible ? "Visible" : "Hidden"}</span>
                 <span className="cms-row-actions">
                   <Button asChild variant="outline" size="sm"><Link to="/admin/management" search={{ edit: item.id }}>Edit</Link></Button>
-                  <Button type="button" variant="outline" size="sm" disabled={deleting === item.id} onClick={() => onDelete(item)}>
-                    {deleting === item.id ? "Deleting…" : "Delete"}
-                  </Button>
+                  <Button type="button" variant="outline" size="sm" className="cms-danger" disabled={deleting !== ""} onClick={() => setPendingDelete(item)}>Delete</Button>
                 </span>
               </li>
             ))}
           </ul>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => { if (!open) setPendingDelete(null); }}
+        title="Delete this profile?"
+        description={pendingDelete ? `Delete “${pendingDelete.name}”? This cannot be undone.` : ""}
+        busy={Boolean(pendingDelete && deleting === pendingDelete.id)}
+        onConfirm={onDelete}
+      />
     </div>
   );
 }
