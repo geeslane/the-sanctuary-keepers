@@ -674,7 +674,7 @@ img, video, svg { max-width: 100%; }
   #profiles, #committees, #story, #vision, #mission, #objectives, #requirements, #application { scroll-margin-top: 8.5rem; }
   .committee-detail, .report-card, .donate-card, .contact-lead, .vision-card, .roman-list li { padding: 1.1rem; }
   .pull-quote { margin-inline: 0; font-size: 1.15rem; }
-  .hero { min-height: min(36rem, calc(100svh - 4.5rem)); height: auto; }
+  .hero { min-height: calc(100svh - 4.5rem); min-height: calc(100dvh - 4.5rem); }
   .hero-copy-title h1 { font-size: clamp(2rem, 9vw, 2.75rem); }
   .hero-copy-vision h1 { font-size: 1rem; line-height: 1.45; }
   .hero-actions { width: 100%; }
