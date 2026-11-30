@@ -244,6 +244,11 @@ img, video, svg { max-width: 100%; }
 .hero-dots { position: absolute; z-index: 2; left: 50%; bottom: 1.15rem; display: flex; gap: .55rem; transform: translateX(-50%); }
 .hero-dots button { width: .72rem; height: .72rem; padding: 0; border: 1px solid color-mix(in oklab, var(--primary-foreground) 75%, transparent); border-radius: 50%; background: color-mix(in oklab, var(--navy) 35%, transparent); cursor: pointer; }
 .hero-dots button.is-active { background: var(--primary-foreground); }
+.hero-arrow { position: absolute; z-index: 3; top: 50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid color-mix(in oklab, var(--primary-foreground) 45%, transparent); border-radius: 50%; background: color-mix(in oklab, var(--navy) 42%, transparent); color: var(--primary-foreground); backdrop-filter: blur(8px); cursor: pointer; transform: translateY(-50%); transition: background .2s ease, border-color .2s ease; }
+.hero-arrow:hover { background: color-mix(in oklab, var(--navy) 62%, transparent); border-color: color-mix(in oklab, var(--primary-foreground) 70%, transparent); }
+.hero-arrow:focus-visible { outline: 2px solid var(--primary-foreground); outline-offset: 3px; }
+.hero-arrow-prev { left: max(.85rem, calc((100vw - 72rem) / 2)); }
+.hero-arrow-next { right: max(.85rem, calc((100vw - 72rem) / 2)); }
 @media (prefers-reduced-motion: reduce) { .hero-slide { transition: none; } }
 .hero-kicker { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; margin-bottom: .7rem; color: color-mix(in oklab, var(--primary-foreground) 86%, transparent); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .hero-kicker::before, .hero-kicker::after { content: ""; width: 1.4rem; height: 1px; background: var(--violet); }
@@ -680,6 +685,7 @@ img, video, svg { max-width: 100%; }
   .hero-actions { width: 100%; }
   .hero-actions > * { flex: 1 1 10rem; }
   .hero-mark { width: 2.8rem; height: 2.8rem; top: .85rem; right: .85rem; }
+  .hero-arrow { display: none; }
   .page-header-motif { color: color-mix(in oklab, var(--primary-foreground) 4%, transparent); }
   .page-header-motif::after { position: absolute; inset: 0; content: ""; pointer-events: none; background: radial-gradient(ellipse at 62% 42%, color-mix(in oklab, var(--navy) 88%, transparent) 0%, color-mix(in oklab, var(--navy) 62%, transparent) 46%, transparent 74%); }
   .scripture-block { box-sizing: border-box; width: 100%; max-width: 100%; margin-inline: 0; padding: 1.5rem 1rem; }

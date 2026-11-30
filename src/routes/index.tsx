@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Bird, Flame, HandHeart, Heart, Shield, Sprout } from "lucide-react";
+import { ArrowRight, Bird, ChevronLeft, ChevronRight, Flame, HandHeart, Heart, Shield, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMinistryData } from "@/components/ArticleDataProvider";
 import {
@@ -32,10 +32,14 @@ function HomePage() {
   const latest = articles.slice(0, 3);
   const [slide, setSlide] = useState(0);
 
+  const goTo = (next: number) => {
+    setSlide((next + heroSlides.length) % heroSlides.length);
+  };
+
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (media.matches) return;
-    const timer = window.setTimeout(() => setSlide((current) => (current + 1) % heroSlides.length), heroSlides[slide]?.durationMs ?? 6500);
+    const timer = window.setTimeout(() => goTo(slide + 1), heroSlides[slide]?.durationMs ?? 6500);
     return () => window.clearTimeout(timer);
   }, [slide]);
 
@@ -54,6 +58,12 @@ function HomePage() {
             />
           ))}
         </div>
+        <button type="button" className="hero-arrow hero-arrow-prev" aria-label="Previous picture" onClick={() => goTo(slide - 1)}>
+          <ChevronLeft size={28} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <button type="button" className="hero-arrow hero-arrow-next" aria-label="Next picture" onClick={() => goTo(slide + 1)}>
+          <ChevronRight size={28} strokeWidth={1.75} aria-hidden="true" />
+        </button>
         <div className="hero-dots">
           {heroSlides.map((item, index) => (
             <button
@@ -62,7 +72,7 @@ function HomePage() {
               className={index === slide ? "is-active" : ""}
               aria-label={`Show picture ${index + 1}: ${item.alt}`}
               aria-current={index === slide ? "true" : undefined}
-              onClick={() => setSlide(index)}
+              onClick={() => goTo(index)}
             />
           ))}
         </div>
