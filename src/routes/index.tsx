@@ -4,8 +4,8 @@ import { ArrowRight, Bird, ChevronLeft, ChevronRight, Flame, HandHeart, Heart, S
 import { Button } from "@/components/ui/button";
 import { useMinistryData } from "@/components/ArticleDataProvider";
 import {
-  ArticleCard, CTABand, EmptyState, MinistryImage, ObjectiveCard,
-  PostSkeletons, ScriptureBlock, SectionBand, SectionTitle,
+  ArticleCard, CTABand, MinistryImage, ObjectiveCard,
+  ScriptureBlock, SectionBand, SectionTitle,
 } from "@/components/MinistryUI";
 import { ShareTestimonialDialog } from "@/components/ShareTestimonialDialog";
 import { heroSlides } from "@/config/images";
@@ -28,7 +28,7 @@ const values = [
 ];
 
 function HomePage() {
-  const { articles, testimonials, loading } = useMinistryData();
+  const { articles, testimonials } = useMinistryData();
   const latest = articles.slice(0, 3);
   const [slide, setSlide] = useState(0);
 
@@ -153,15 +153,15 @@ function HomePage() {
         }
       />
 
-      <SectionBand className="band-lavender">
-        <SectionTitle>Latest Sermons & Articles</SectionTitle>
-        {loading ? <PostSkeletons /> : latest.length === 0 ? <EmptyState>Sermons and articles will be published soon.</EmptyState> : (
+      {latest.length > 0 && (
+        <SectionBand className="band-lavender">
+          <SectionTitle>Latest Sermons & Articles</SectionTitle>
           <div className="post-grid">{latest.map((article) => <ArticleCard key={article.id} article={article} />)}</div>
-        )}
-        <div className="objectives-action">
-          <Button asChild variant="outline"><Link to="/articles">View all</Link></Button>
-        </div>
-      </SectionBand>
+          <div className="objectives-action">
+            <Button asChild variant="outline"><Link to="/articles">View all</Link></Button>
+          </div>
+        </SectionBand>
+      )}
 
       {testimonials.length > 0 && (
         <SectionBand>
