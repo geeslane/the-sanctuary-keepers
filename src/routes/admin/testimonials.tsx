@@ -13,7 +13,7 @@ import {
 } from "@/lib/testimonials.functions";
 
 type Search = { review?: string; edit?: string };
-type ListFilter = "Waiting" | "On the website" | "Not added" | "All";
+type ListFilter = "All" | "On the website" | "Waiting" | "Not added";
 
 export const Route = createFileRoute("/admin/testimonials")({
   validateSearch: (search: Record<string, unknown>): Search => {
@@ -30,7 +30,7 @@ function TestimonialsAdmin() {
   const navigate = Route.useNavigate();
   const { sessionExpired } = useAdminSession();
   const [items, setItems] = useState<AdminTestimonial[] | null>(null);
-  const [filter, setFilter] = useState<ListFilter>("Waiting");
+  const [filter, setFilter] = useState<ListFilter>("All");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -120,7 +120,7 @@ function TestimonialsAdmin() {
       {!items ? (!error && <p className="content-note">Loading…</p>) : (
         <>
           <div className="category-filters" role="toolbar" aria-label="Filter testimonials">
-            {(["Waiting", "On the website", "Not added", "All"] as const).map((item) => (
+            {(["All", "On the website", "Waiting", "Not added"] as const).map((item) => (
               <button key={item} type="button" className="filter-pill" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>
             ))}
           </div>
