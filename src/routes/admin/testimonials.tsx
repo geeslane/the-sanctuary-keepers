@@ -322,7 +322,7 @@ function ComposeForm({ item, fail, onSaved }: { item: AdminTestimonial | null; f
   return (
     <form className="admin-form cms-card" onSubmit={onSubmit}>
       <label>Name<Input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required /></label>
-      <label>Role or congregation<span>Optional.</span><Input value={role} onChange={(event) => setRole(event.target.value)} maxLength={80} /></label>
+      <label>Location<span>Optional.</span><Input value={role} onChange={(event) => setRole(event.target.value)} maxLength={80} /></label>
       <label>Testimonial<Textarea value={quote} onChange={(event) => setQuote(event.target.value)} rows={7} maxLength={1500} required /></label>
       <label className="admin-check"><input type="checkbox" checked={published} onChange={(event) => setPublished(event.target.checked)} /> Show on the website</label>
       {error && <p className="admin-error" role="alert">{error}</p>}

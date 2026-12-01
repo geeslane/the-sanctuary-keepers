@@ -49,7 +49,6 @@ export const committees = [
     summary: "Some scriptures encourage us to care for the poor in the land.",
     intro: "Some scriptures encourage us to care for the poor in the land. For instance, Proverb 19:17, Deuteronomy 15:11, and Leviticus 25:35. Jesus said in Matthew 25:40 NIV that “the king will reply, truly I tell you, whatever you did for one of the least of these brothers and sisters of mine, you did for me” Therefore, the Christian Aid Service Committee was established to perform the following functions",
     icon: "hands",
-    image: true,
     functions: [
       "protect and promote the identity and values of the charity",
       "to expose poverty throughout the world and help in practical ways to end it.",

@@ -1,10 +1,11 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { MapPin } from "lucide-react";
+import { Check, Facebook, Link2, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ArticleBody } from "@/components/ArticleBody";
 import { NewsEventCard, PageHeader } from "@/components/MinistryUI";
 import { Button } from "@/components/ui/button";
-import { SITE_NAME } from "@/config/site";
+import { SITE_NAME, WHATSAPP_URL } from "@/config/site";
 import { formatDate } from "@/lib/posts";
 import { formatEventRange, kindLabel } from "@/lib/news-events";
 
@@ -39,6 +40,9 @@ function NewsEventPage() {
   const { item, published } = Route.useLoaderData();
   const related = published.filter((row) => row.kind === item.kind && row.slug !== item.slug).slice(0, 3);
   const when = item.kind === "event" ? formatEventRange(item) : formatDate(item.published_at);
+  const [copied, setCopied] = useState(false);
+  const [shareUrl, setShareUrl] = useState("");
+  useEffect(() => { setShareUrl(window.location.href); }, []);
 
   return (
     <div className="page-enter">
@@ -55,6 +59,26 @@ function NewsEventPage() {
             </p>
           </header>
           <ArticleBody html={item.body_html} />
+          <div className="share-actions">
+            <Button asChild variant="outline">
+              <a href={`https://wa.me/?text=${encodeURIComponent(`${item.title} ${shareUrl || WHATSAPP_URL}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            </Button>
+            <Button asChild variant="outline">
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer"><Facebook size={16} /> Facebook</a>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={async () => {
+                const url = window.location.href;
+                await navigator.clipboard.writeText(url);
+                setCopied(true);
+              }}
+            >
+              {copied ? <Check size={16} /> : <Link2 size={16} />}
+              {copied ? "Copied" : "Copy link"}
+            </Button>
+          </div>
           {related.length > 0 && (
             <section>
               <h2>More {item.kind === "event" ? "events" : "news"}</h2>

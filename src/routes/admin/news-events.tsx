@@ -322,7 +322,8 @@ function NewsEventForm({ item, fail, onSaved }: FormProps) {
           {form.coverImage && <div className="admin-preview"><img src={form.coverImage} alt="" /></div>}
           <input ref={coverInput} type="file" accept="image/*" hidden onChange={(event) => { onCoverUpload(event.target.files?.[0]); event.target.value = ""; }} />
           <Button type="button" variant="outline" disabled={uploading !== ""} onClick={() => coverInput.current?.click()}>{uploading === "cover" ? "Uploading…" : form.coverImage ? "Replace picture" : "Choose picture"}</Button>
-          <p className="content-note">{cloudinaryReady() ? "The picture is uploaded to Cloudinary." : "Add the Cloudinary cloud name and upload preset before uploading."}</p>
+          <p className="content-note">Use a landscape picture, ideally 1920×1080 (16:9). Keep faces and text near the center.</p>
+          <p className="content-note">{cloudinaryReady() ? "" : "Add the Cloudinary cloud name and upload preset before uploading."}</p>
         </div>
         <div className="admin-field">
           <span className="admin-label">Details</span>

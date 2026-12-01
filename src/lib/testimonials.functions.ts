@@ -36,7 +36,7 @@ function cleanName(value: unknown) {
 
 function cleanRole(value: unknown) {
   const role = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
-  if (role.length > 80) throw new Error("The role is too long.");
+  if (role.length > 80) throw new Error("The location is too long.");
   return role;
 }
 

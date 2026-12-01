@@ -66,10 +66,9 @@ export function ShareTestimonialDialog({ open, onOpenChange, trigger }: ShareTes
       <DialogContent className="share-dialog max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Share a testimonial</DialogTitle>
-          <DialogDescription>Tell how God has kept you. It is reviewed before it appears on the website.</DialogDescription>
         </DialogHeader>
         {done ? (
-          <p className="cms-notice" role="status">Thank you. Your testimonial has been received and will be reviewed before it is added to the website.</p>
+          <p className="cms-notice" role="status">Thank you for sharing. We received your testimonial with gratitude. Kindly note that it may not appear on the website right away.</p>
         ) : (
           <form className="admin-form" onSubmit={onSubmit}>
             <label className="share-honeypot" aria-hidden="true">
@@ -81,8 +80,8 @@ export function ShareTestimonialDialog({ open, onOpenChange, trigger }: ShareTes
               <Input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required />
             </label>
             <label>
-              Role or congregation
-              <span>Optional. For example, Member, Lagos.</span>
+              Location
+              <span>Optional. For example, Lagos, Nigeria.</span>
               <Input value={role} onChange={(event) => setRole(event.target.value)} maxLength={80} />
             </label>
             <label>

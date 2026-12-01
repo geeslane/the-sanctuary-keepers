@@ -26,16 +26,14 @@ function DonatePage() {
             <p>Kindly contact our President through this email for details of your support</p>
             <h2>{PRESIDENT_NAME}</h2>
             <div className="contact-phones donate-phones">
-              {PHONES.map((line) => (
-                <div className="contact-phone-block" key={line.number}>
-                  <a className="contact-phone" href={`tel:${line.number}`}>{line.number}</a>
-                  {line.note ? <p>{line.note}</p> : null}
-                  <div className="contact-phone-actions">
-                    <Button asChild><a href={`tel:${line.number}`}><Phone size={16} /> Call</a></Button>
-                    <Button asChild className="donate-button"><a href={line.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button>
-                  </div>
+              <div className="contact-phone-block">
+                <a className="contact-phone" href={`tel:${PHONES[0].number}`}>{PHONES[0].number}</a>
+                {PHONES[0].note ? <p>{PHONES[0].note}</p> : null}
+                <div className="contact-phone-actions">
+                  <Button asChild><a href={`tel:${PHONES[0].number}`}><Phone size={16} /> Call</a></Button>
+                  <Button asChild className="donate-button"><a href={PHONES[0].whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button>
                 </div>
-              ))}
+              </div>
             </div>
             <div className="donate-contact-list">
               <span>Email: {email}</span>
